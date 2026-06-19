@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S/4 HANA Update — Topic 2</title>
+<!--
+  ════════════════════════════════════════════
+  S/4 HANA UPDATE — PROCUREMENT QUICK BRIEF
+  ════════════════════════════════════════════
+  HOW TO EDIT THIS FILE:
+  • All content is in plain HTML — just find the text and change it.
+  • Each section has a comment like [EDIT: ...] to guide you.
+  • Sections: Header → 4Ws → Timeline → Impact → Deployment → Org → Questions
+  ════════════════════════════════════════════
+-->
+<style>
+/* ── VARIABLES ── */
+:root {
+  --navy:   #0C1A27;
+  --blue:   #1A6FD4;
+  --blue-lt:#E8F0FC;
+  --red:    #C8321A;
+  --red-lt: #FDF0ED;
+  --amber:  #C47D0E;
+  --amb-lt: #FDF6E3;
+  --green:  #1A7A52;
+  --grn-lt: #E8F5EE;
+  --text:   #1A1F2E;
+  --muted:  #6B7280;
+  --border: #E2E5EA;
+  --bg:     #F5F7FA;
+  --white:  #FFFFFF;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+strong { font-weight: 600; }
+
+/* ── LAYOUT ── */
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 28px; }
+
+/* ── SECTION ── */
+.sec {
+  padding: 36px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sec:last-child { border-bottom: none; }
+.sec-bg { background: var(--white); }
+.sec-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--navy);
+  color: #fff;
+  padding: 36px 0 32px;
+}
+.hdr-eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+.hdr h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.hdr h1 em { color: #5EA8FF; font-style: normal; }
+.hdr-sub { font-size: 12px; color: rgba(255,255,255,0.45); }
+
+/* ── 4 W's ── */
+.wgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.wcard {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--blue);
+  border-radius: 6px;
+  padding: 14px;
+}
+.wcard.when { border-top-color: var(--amber); }
+.wcard-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 7px;
+}
+.when .wcard-lbl { color: var(--amber); }
+.wcard-txt { font-size: 12px; color: var(--text); }
+.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; }
+.chip {
+  background: var(--blue-lt);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.arr { color: var(--muted); font-size: 11px; }
+
+/* ── TIMELINE ── */
+.tl-wrap { position: relative; padding: 44px 0 52px; }
+.tl-line {
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--border);
+  transform: translateY(-50%);
+  border-radius: 99px;
+}
+.tl-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1;
+}
+.tl-node { display: flex; flex-direction: column; align-items: center; position: relative; }
+.tl-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  background: var(--white);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+.tl-dot.now   { background: var(--blue); border-color: var(--blue); }
+.tl-dot.crit  { border-color: var(--red); animation: pop 2s ease-in-out infinite; }
+.tl-dot.done  { border-color: var(--green); background: var(--green); }
+
+@keyframes pop {
+  0%,100% { box-shadow: 0 0 0 0 rgba(200,50,26,0.45); }
+  50%     { box-shadow: 0 0 0 7px rgba(200,50,26,0); }
+}
+
+.tl-top {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  left: 50%;
+}
+.tl-bot {
+  position: absolute;
+  top: calc(100% + 8px);
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  left: 50%;
+}
+.tl-name { font-size: 11px; font-weight: 600; color: var(--text); }
+.tl-date { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.tl-date.red   { color: var(--red); font-weight: 600; }
+.tl-date.green { color: var(--green); font-weight: 600; }
+.crit-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: var(--red);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-bottom: 3px;
+}
+.tl-note {
+  background: var(--red-lt);
+  border: 1px solid rgba(200,50,26,0.18);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #7A1F10;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* ── IMPACT ── */
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.icard {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.icard-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icard-title::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+.icard-sub { font-size: 11px; color: var(--blue); font-weight: 600; margin-bottom: 3px; }
+.icard-det { font-size: 11px; color: var(--muted); }
+
+/* ── COMPANY DEPLOYMENT ── */
+.dep-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+.dep-hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.dep-hdr:hover { background: var(--bg); }
+.dep-hdr.pilot-hdr {
+  background: var(--blue-lt);
+  border-color: var(--blue);
+  border-radius: 6px 6px 0 0;
+  cursor: default;
+}
+.dep-hdr.pilot-hdr:hover { background: var(--blue-lt); }
+.dep-hdr.open { border-radius: 6px 6px 0 0; }
+
+.dep-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.badge-pilot { background: var(--blue); color: #fff; }
+.badge-ro { background: #E5E7EB; color: #374151; }
+
+.dep-title { font-size: 12px; font-weight: 600; color: var(--text); flex: 1; }
+.dep-count { font-size: 11px; color: var(--muted); }
+.dep-chevron {
+  font-size: 10px;
+  color: var(--muted);
+  transition: transform 0.18s;
+}
+.dep-chevron.flipped { transform: rotate(180deg); }
+
+.dep-body {
+  display: none;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+.dep-body.pilot-body { border-color: var(--blue); }
+.dep-body.visible { display: block; }
+
+.dep-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.dep-tbl th {
+  background: #F3F4F6;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 7px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.dep-tbl td {
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.dep-tbl tr:hover td { background: #FAFBFD; }
+.bu {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.up { background: #DBEAFE; color: #1D4ED8; }
+.dn { background: #D1FAE5; color: #065F46; }
+
+/* ── ORG CHART ── */
+.org-note {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  font-style: italic;
+}
+.org-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.org-conn { width: 2px; height: 18px; background: var(--border); }
+.org-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 16px;
+  text-align: center;
+  min-width: 180px;
+}
+.org-card.sc-card  { border-color: var(--navy); min-width: 200px; }
+.org-card.bpo-card { border-color: var(--blue); }
+.org-card.bpl-card { border-color: var(--blue); background: var(--blue-lt); }
+.org-role {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.org-name { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.org-people { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+/* BPO row */
+.bpo-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* BPL + side item */
+.bpl-wrap { display: flex; align-items: center; gap: 0; }
+.bpl-side-conn { width: 24px; height: 2px; background: var(--border); }
+.bpl-side {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-width: 140px;
+}
+.bpl-side .org-role { font-size: 8px; }
+.bpl-side .org-name { font-size: 11px; }
+
+/* Workstream spread */
+.org-spread-conn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.org-h-line {
+  width: 80%;
+  height: 2px;
+  background: var(--border);
+}
+.org-h-ticks {
+  display: flex;
+  width: 80%;
+  justify-content: space-around;
+  margin-bottom: -1px;
+}
+.org-tick { width: 2px; height: 12px; background: var(--border); }
+
+/* Workstream row */
+.ws-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.ws-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 12px;
+  min-width: 130px;
+  flex: 1;
+  max-width: 170px;
+}
+.ws-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+.ws-item { margin-bottom: 5px; }
+.ws-sub-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1px;
+}
+.ws-names { font-size: 10px; color: var(--text); line-height: 1.4; }
+
+/* Cross-cutting row */
+.cc-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 8px;
+}
+.cc-card {
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-width: 170px;
+  flex: 1;
+  max-width: 220px;
+}
+.cc-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+}
+.cc-names { font-size: 11px; color: var(--text); }
+
+/* ── OPEN QUESTIONS ── */
+.qa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.qa-card {
+  background: var(--amb-lt);
+  border: 1px solid rgba(196,125,14,0.2);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.qa-type {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 4px;
+}
+.qa-q { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.qa-ctx { font-size: 11px; color: var(--muted); }
+.qa-status {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  margin-top: 6px;
+}
+.s-open { background: #FEF3C7; color: #92400E; }
+.s-tbc  { background: #E5E7EB; color: #374151; }
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── UTILITY ── */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     HEADER
+     [EDIT: title, subtitle, date]
+════════════════════════════════════ -->
+<div class="hdr">
+  <div class="wrap">
+    <div class="hdr-eyebrow">Topic 2 · Procurement Quick Update</div>
+    <h1>S/4 <em>HANA</em> Update</h1>
+    <div class="hdr-sub">For Procurement Staff &amp; Leadership · June 2026</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     THE 4 W's
+     [EDIT: update any card text below]
+════════════════════════════════════ -->
+<div class="sec sec-bg">
+  <div class="wrap">
+    <div class="sec-label">The 4 W's</div>
+    <div class="wgrid">
+
+      <div class="wcard">
+        <div class="wcard-lbl">What</div>
+        <div class="wcard-txt">SAP S/4 HANA — next-gen ERP used globally by Apple, Amazon, Walmart, VW, BMW &amp; more.</div>
+      </div>
+
+      <div class="wcard">
+        <div class="wcard-lbl">Where</div>
+        <div class="wcard-txt">Rollout <strong>by Company Code</strong> across Upstream &amp; Downstream business units.</div>
+      </div>
+
+      <div class="wcard">
+        <div class="wcard-lbl">How</div>
+        <div class="wcard-txt">
+          <div class="chip-row">
+            <span class="chip">DIP</span>
+            <span class="arr">/</span>
+            <span class="chip">UPP</span>
+            <span class="arr">/</span>
+            <span class="chip">MPG</span>
+            <span class="arr">→</span>
+            <span class="chip">MERGED</span>
+          </div>
+          <div style="margin-top:6px;color:var(--muted);font-size:11px;">All 3 environments merge into 1 in S/4</div>
+        </div>
+      </div>
+
+      <div class="wcard when">
+        <div class="wcard-lbl">When</div>
+        <div class="wcard-txt">
+          <strong>Transition Start:</strong> 2027<br>
+          <strong>Full-Blown:</strong> 2030<br>
+          <span style="font-size:11px;color:var(--muted);">*see company code deployment ↓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     MIGRATION TIMELINE
+     [EDIT: dot labels and dates if schedule changes]
+════════════════════════════════════ -->
+<div class="sec">
+  <div class="wrap">
+    <div class="sec-label">Migration Timeline</div>
+
+    <div class="tl-wrap">
+      <div class="tl-line"></div>
+      <div class="tl-row">
+
+        <!-- NOW -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">Current</div></div>
+          <div class="tl-dot now"></div>
+          <div class="tl-bot"><div class="tl-date">Now</div></div>
+        </div>
+
+        <!-- PILOT / CRITICAL -->
+        <div class="tl-node">
+          <div class="tl-top">
+            <div class="crit-badge">⚠ CRITICAL</div>
+            <div class="tl-name">Pilot</div>
+          </div>
+          <div class="tl-dot crit"></div>
+          <div class="tl-bot"><div class="tl-date red">Q2 2027</div></div>
+        </div>
+
+        <!-- RO1 -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">RO1</div></div>
+          <div class="tl-dot"></div>
+          <div class="tl-bot"><div class="tl-date">Q1 2028</div></div>
+        </div>
+
+        <!-- RO2 -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">RO2</div></div>
+          <div class="tl-dot"></div>
+          <div class="tl-bot"><div class="tl-date">Q3 2028</div></div>
+        </div>
+
+        <!-- RO3 -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">RO3</div></div>
+          <div class="tl-dot"></div>
+          <div class="tl-bot"><div class="tl-date">Q1 2029</div></div>
+        </div>
+
+        <!-- RO4 -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">RO4</div></div>
+          <div class="tl-dot"></div>
+          <div class="tl-bot"><div class="tl-date">Q3 2029</div></div>
+        </div>
+
+        <!-- RO5 -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name">RO5</div></div>
+          <div class="tl-dot"></div>
+          <div class="tl-bot"><div class="tl-date">Q1 2030</div></div>
+        </div>
+
+        <!-- FULL BLOWN -->
+        <div class="tl-node">
+          <div class="tl-top"><div class="tl-name" style="color:var(--green);">Full-Blown</div></div>
+          <div class="tl-dot done"></div>
+          <div class="tl-bot"><div class="tl-date green">Q3 2030</div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Critical note -->
+    <div class="tl-note">
+      <span>📋 Roll-out Plan</span>
+      <span>🔄 Transition Plan</span>
+      <span>📦 Impact to Procurement</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     IMPACT TO PROCUREMENT
+     [EDIT: update sub-items and details as analysis progresses]
+════════════════════════════════════ -->
+<div class="sec sec-bg">
+  <div class="wrap">
+    <div class="sec-label">Impact to Procurement</div>
+    <div class="impact-grid">
+
+      <div class="icard">
+        <div class="icard-title">System / App</div>
+        <div class="icard-sub">SAP S/4, Ariba</div>
+        <div class="icard-det">Review integration &amp; system landscape · Identify all connected tools</div>
+      </div>
+
+      <div class="icard">
+        <div class="icard-title">Process</div>
+        <div class="icard-sub">P2P Flow, Approvals</div>
+        <div class="icard-det">Re-map to S/4 process standards · Include exception handling</div>
+      </div>
+
+      <div class="icard">
+        <div class="icard-title">Policy</div>
+        <div class="icard-sub">Compliance, Spend Policy</div>
+        <div class="icard-det">Update policies to align with new system · Change management needed</div>
+      </div>
+
+      <div class="icard">
+        <div class="icard-title">Data</div>
+        <div class="icard-sub">Master Data, TRX Data</div>
+        <div class="icard-det">Cleanse &amp; migrate vendor/material master and open POs</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     COMPANY CODE DEPLOYMENT
+     [EDIT: add/remove companies per wave. Pilot is ALWAYS visible.]
+     [EDIT: update wave counts in dep-title when companies change]
+════════════════════════════════════ -->
+<div class="sec">
+  <div class="wrap">
+    <div class="sec-label">Company Code Deployment</div>
+    <div class="dep-wrap">
+
+      <!-- ── PILOT (always open, no toggle) ── -->
+      <div>
+        <div class="dep-hdr pilot-hdr">
+          <span class="dep-badge badge-pilot">🚀 PILOT</span>
+          <span class="dep-title">Q2 2027 · 6 Company Codes · RIAU focus</span>
+          <span style="font-size:10px;color:var(--blue);font-weight:700;">Live</span>
+        </div>
+        <div class="dep-body pilot-body visible">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>1900</td><td>PT Ivo Mas Tunggal</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2000</td><td>PT Buana Wiralestari Mas</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2100</td><td>PT Ramajaya Pramukti</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6700</td><td>PT Ivomas Tunggal Lestari</td><td>RIAU, KALSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5200</td><td>PT Ivo Mas Tunggal</td><td>RIAU, KALBAR</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>5800</td><td>PT Buana Wiralestari Mas</td><td>RIAU</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO1 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro1')">
+          <span class="dep-badge badge-ro">RO1</span>
+          <span class="dep-title">Q1 2028 · 15 Company Codes</span>
+          <span class="dep-count">RIAU · KALSEL · KALBAR · LAMPUNG · DKI JAKARTA</span>
+          <span class="dep-chevron" id="chv-ro1">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro1">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>2200</td><td>PT Bumipalma Lestaripersada</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2300</td><td>PT Meganusa Intisawit</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2500</td><td>PT Sumber Indah Perkasa</td><td>LAMPUNG, PAPUA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>3400</td><td>PT Sawitakarya Manunggul</td><td>KALSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>3500</td><td>PT Agrolestari Mandiri</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4000</td><td>PT Cahayanusa Gemilang</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4100</td><td>PT Kencana Graha Permai</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7800</td><td>PT Propertindo Prima</td><td>KALSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BC00</td><td>PT Kharisma Riau Sentosa Prima</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BD00</td><td>PT Mitranusa Permata</td><td>KALSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AR00</td><td>PT Dumai Mas Resources</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AS00</td><td>PT Nusantara Candra</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5500</td><td>PT Oleokima Sejahtera Mas</td><td>RIAU</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>BI00</td><td>PT Maritim Usaha Pelabuh</td><td>DKI JAKARTA</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>4600</td><td>PT Sumber Indah Perkasa</td><td>LAMPUNG</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO2 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro2')">
+          <span class="dep-badge badge-ro">RO2</span>
+          <span class="dep-title">Q3 2028 · 9 Company Codes</span>
+          <span class="dep-count">SUMUT · JAMBI · RIAU · KALTIM · KALTENG</span>
+          <span class="dep-chevron" id="chv-ro2">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro2">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>1200</td><td>PT Leidong West Indonesia</td><td>SUMUT, BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>1300</td><td>PT Satya Kisma Usaha</td><td>SUMUT, JAMBI</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>1400</td><td>PT Tapian Nadenggan</td><td>SUMUT, KALSEL, KALTIM, KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5900</td><td>PT Bahana Karya Semesta</td><td>JAMBI</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6000</td><td>PT Primatama Kreasimas</td><td>JAMBI</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7500</td><td>PT Dami Mas Sejahtera</td><td>RIAU</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5400</td><td>PT Tapian Nadenggan</td><td>SUMUT, RIAU, JAMBI, LAMPUNG, KALSEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>5600</td><td>PT Soci Mas</td><td>SUMUT</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>6400</td><td>PT Leidong West Indonesia</td><td>SUMUT, RIAU, KALSEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO3 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro3')">
+          <span class="dep-badge badge-ro">RO3</span>
+          <span class="dep-title">Q1 2029 · 31 Company Codes</span>
+          <span class="dep-count">DKI JAKARTA · SUMUT · RIAU · KALSEL · KALTIM · PAPUA</span>
+          <span class="dep-chevron" id="chv-ro3">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro3">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>1000</td><td>PT Smart Tbk</td><td>SUMUT, RIAU, KALSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>1100</td><td>PT Kresna Duta Agroindo</td><td>JAMBI, KALTIM</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>3000</td><td>PT Sinar Kencana Inti Perkasa</td><td>KALSEL, PAPUA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>3600</td><td>PT Ivomas Oil &amp; Fat</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6600</td><td>PT Sinar Mas Super Air</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6900</td><td>PT Agropalma Sejahtera</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7000</td><td>PT Mitra Ekasukses Abadi</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7100</td><td>PT Bhakti Manunggal Karya</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7200</td><td>PT Citra Bhakti Mandiri</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7300</td><td>PT Meganusa Karya Langgeng</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7600</td><td>PT Universal Transindo Mas</td><td>SUMUT</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>7700</td><td>PT Usaha Malindo Jaya</td><td>KALTIM, PAPUA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>8100</td><td>PT Sinarmas Sentra Cipta</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>8900</td><td>PT Abadimas Investama</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>9000</td><td>PT Purimas Sasmita</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AE00</td><td>PT Wahana Agung Persada</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AL00</td><td>PT Perusahaan Perkebunan</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AM00</td><td>PT Mutiara Mahkota Mulia</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AN00</td><td>PT Bumi Persada Sejahtera</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AO00</td><td>PT Rawa Bangunyaman</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AP00</td><td>PT Tradisi Mas Sejahtera</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AQ00</td><td>PT Pratama Ronaperintis</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AT00</td><td>PT Piranti Muktisentosa</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AU00</td><td>PT Tsani Hutani Abadi</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AY00</td><td>PT Pelangi Mega Buana</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AZ00</td><td>PT Bumimas Sentramakmur</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BA00</td><td>PT Perkasa Mekar Abadi</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BB00</td><td>PT Kusuma Bina Makmur</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AA00</td><td>PT Sinarmas Bio Energy</td><td>DKI JAKARTA</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>3300</td><td>PT Smart Tbk</td><td>DKI JAKARTA, SUMUT, RIAU, KALSEL, SULSEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>9100</td><td>PT Purimas Sasmita</td><td>DKI JAKARTA, JATIM</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO4 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro4')">
+          <span class="dep-badge badge-ro">RO4</span>
+          <span class="dep-title">Q3 2029 · 17 Company Codes</span>
+          <span class="dep-count">SUMSEL · BABEL · KALTENG · KALBAR</span>
+          <span class="dep-chevron" id="chv-ro4">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro4">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>2400</td><td>PT Sawit Mas Sejahtera</td><td>SUMSEL, LAMPUNG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2600</td><td>PT Bumipermai Lestari</td><td>BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2700</td><td>PT Bumi Sawit Permai</td><td>SUMSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2800</td><td>PT Djuandasawit Lestari</td><td>SUMSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>2900</td><td>PT Forestalestaridwikarya</td><td>BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4500</td><td>PT Buana Artha Sejahtera</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4700</td><td>PT Paramitra Internusa Pratama</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4800</td><td>PT Persada Graha Mandiri</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4900</td><td>PT Kartika Prima Cipta</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5000</td><td>PT Bangun Nusa Mandiri</td><td>KALBAR</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6100</td><td>PT Prisma Cipta Mandiri</td><td>SUMSEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6200</td><td>PT Agrolestari Subur Sejahtera</td><td>BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6300</td><td>PT Agrolestari Hijau Sentosa</td><td>BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6500</td><td>PT Palmindo Billiton Berjaya</td><td>BABEL</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>6800</td><td>PT Swakarya Adhi Usaha</td><td>SUMSEL, KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BG00</td><td>PT Bumipermai Lestari</td><td>BABEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+              <tr><td>BH00</td><td>PT Forestalestaridwikarya</td><td>BABEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO5 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro5')">
+          <span class="dep-badge badge-ro">RO5</span>
+          <span class="dep-title">Q1 2030 · 7 Company Codes</span>
+          <span class="dep-count">KALTENG · SUMUT · BABEL · RIAU · LAMPUNG · KALSEL · SUMSEL</span>
+          <span class="dep-chevron" id="chv-ro5">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro5">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>3200</td><td>PT Bina Sawit Abadi Pratama</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>3800</td><td>PT Mitrakarya Agroindo</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4200</td><td>PT Agrolestari Sentosa</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4300</td><td>PT Buana Adhitama</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>4400</td><td>PT Agrokarya Primalestari</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5100</td><td>PT Aditunggal Mahajaya</td><td>KALTENG</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>5300</td><td>PT Bina Sawit Abadi Pratama</td><td>KALTENG, SUMUT, BABEL, RIAU, LAMPUNG, KALSEL, SUMSEL</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RO6 ── -->
+      <div>
+        <div class="dep-hdr" onclick="toggleDep(this,'ro6')">
+          <span class="dep-badge badge-ro">RO6</span>
+          <span class="dep-title">Q3 2030 · 6 Company Codes</span>
+          <span class="dep-count">KALTIM · DKI JAKARTA · JABAR · JATIM</span>
+          <span class="dep-chevron" id="chv-ro6">▼</span>
+        </div>
+        <div class="dep-body hidden" id="body-ro6">
+          <table class="dep-tbl">
+            <thead><tr><th>Code</th><th>Company</th><th>Province</th><th>BU</th></tr></thead>
+            <tbody>
+              <tr><td>7400</td><td>PT Satrindo Jaya Agropalma</td><td>RIAU, KALSEL, SUMSEL, LAMPUNG, JAMBI, KALTENG, KALBAR, KALTIM, PAPUA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AV00</td><td>PT Kruing Lestari Jaya</td><td>KALTIM</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AW00</td><td>PT Harapan Rimba Raya</td><td>KALTIM</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AX00</td><td>PT Rimba Rayatama Jaya</td><td>KALTIM</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>BF00</td><td>PT Golden Biomass Energy</td><td>DKI JAKARTA</td><td><span class="bu up">UPSTREAM</span></td></tr>
+              <tr><td>AB00</td><td>PT Kreasi Mas Indah</td><td>JABAR, JATIM</td><td><span class="bu dn">DOWNSTREAM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /dep-wrap -->
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     ORG STRUCTURE
+     [EDIT: update names and roles as team changes]
+     Note: "Reference from Phase 2 — will be updated by Calvin / Ardian"
+════════════════════════════════════ -->
+<div class="sec sec-bg">
+  <div class="wrap">
+    <div class="sec-label">Project Org Structure</div>
+    <div class="org-note">Reference from Phase 2 · To be updated by Calvin / Ardian</div>
+
+    <div class="org-tree">
+
+      <!-- Steering Committee -->
+      <div class="org-card sc-card">
+        <div class="org-role">Steering Committee</div>
+        <div class="org-name">Lily Wawolumaja</div>
+      </div>
+
+      <div class="org-conn"></div>
+
+      <!-- BPO -->
+      <div class="bpo-row">
+        <div class="org-card bpo-card">
+          <div class="org-role">Business Process Owner (BPO)</div>
+          <div class="org-name">Abu Hasan</div>
+        </div>
+        <div class="org-card bpo-card">
+          <div class="org-role">Business Process Owner (BPO)</div>
+          <div class="org-name">Daniel Suryadi</div>
+        </div>
+        <div class="org-card bpo-card">
+          <div class="org-role">Business Process Owner (BPO)</div>
+          <div class="org-name">Hardian Arbi</div>
+        </div>
+      </div>
+
+      <div class="org-conn"></div>
+
+      <!-- BPL + side -->
+      <div class="bpl-wrap">
+        <div class="org-card bpl-card">
+          <div class="org-role">Business Process Lead (BPL)</div>
+          <div class="org-name">Calvin A Sidharta</div>
+        </div>
+        <div class="bpl-side-conn"></div>
+        <div class="bpl-side">
+          <div class="org-role">BPL for BO Purchase</div>
+          <div class="org-name">Riando Monatua</div>
+        </div>
+      </div>
+
+      <!-- Spread connector -->
+      <div class="org-spread-conn">
+        <div class="org-conn"></div>
+        <div class="org-h-line"></div>
+        <div class="org-h-ticks">
+          <div class="org-tick"></div>
+          <div class="org-tick"></div>
+          <div class="org-tick"></div>
+          <div class="org-tick"></div>
+          <div class="org-tick"></div>
+        </div>
+      </div>
+
+      <!-- Workstream cards -->
+      <div class="ws-row">
+
+        <!-- Proc Ops -->
+        <div class="ws-card">
+          <div class="ws-title">Proc Ops<br><span style="font-weight:400;color:var(--muted);">Daniel S</span></div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Sourcing</div>
+            <div class="ws-names">Ardian Aditama, Indra Yuhanes, Gresia Rusli</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">PO Processing</div>
+            <div class="ws-names">Christine, Tan Anwar</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Import</div>
+            <div class="ws-names">M. Carla, Clara Ayu, Rifka A</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">LCS US</div>
+            <div class="ws-names">Hengky Tandra, Tan Harianto</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">LCS DS</div>
+            <div class="ws-names">Yu Gie, Eko Saputra</div>
+          </div>
+        </div>
+
+        <!-- Project Procurement -->
+        <div class="ws-card">
+          <div class="ws-title">Project Procurement<br><span style="font-weight:400;color:var(--muted);">Abu H</span></div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">US</div>
+            <div class="ws-names">Apit, Jessie Mesa</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">DS</div>
+            <div class="ws-names">Arin D, Jessie Mesa</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">C/L</div>
+            <div class="ws-names">Sudarsono</div>
+          </div>
+        </div>
+
+        <!-- Contract Mgmt -->
+        <div class="ws-card">
+          <div class="ws-title">Contract Mgmt (OA)</div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">SMT</div>
+            <div class="ws-names">Fransisca O Suwandi, Shita Astari</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Vendor Master</div>
+            <div class="ws-names">Nansy Fakkar</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Logistic / FG / C/L</div>
+            <div class="ws-names">Sudarsono, Rifka Angelina</div>
+          </div>
+        </div>
+
+        <!-- Reporting & Planning -->
+        <div class="ws-card">
+          <div class="ws-title">Reporting &amp; Planning</div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Reporting</div>
+            <div class="ws-names">Kshantica, Ardian, Dani / Nofa</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Demand Planning</div>
+            <div class="ws-names">Victoria M Padma</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Inventory Mgmt US</div>
+            <div class="ws-names">Hengky Tandra, Awie</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Inventory Mgmt DS</div>
+            <div class="ws-names">Yu Gie, Eko Saputra</div>
+          </div>
+        </div>
+
+        <!-- Cross-cutting / Integration -->
+        <div class="ws-card">
+          <div class="ws-title">Integration &amp; Data</div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Enterprise Structure</div>
+            <div class="ws-names">Kshantica, Calvin</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Master Data</div>
+            <div class="ws-names">Dani, Ardian</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-sub-lbl">Coupa Integration</div>
+            <div class="ws-names">Calvin, Ardian</div>
+          </div>
+        </div>
+
+      </div><!-- /ws-row -->
+    </div><!-- /org-tree -->
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     OPEN QUESTIONS & ASKS
+     [EDIT: update status and add/remove items as resolved]
+════════════════════════════════════ -->
+<div class="sec">
+  <div class="wrap">
+    <div class="sec-label">Open Questions &amp; Asks</div>
+    <div class="qa-grid">
+
+      <div class="qa-card">
+        <div class="qa-type">Discussion · Q1</div>
+        <div class="qa-q">Should we cover the WHY?</div>
+        <div class="qa-ctx">Decide if background rationale for S/4 move is needed in comms</div>
+        <div><span class="qa-status s-open">Open</span></div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-type">Discussion · Q2</div>
+        <div class="qa-q">Scope of WHY narrative</div>
+        <div class="qa-ctx">Business case summary, executive mandate, or just context?</div>
+        <div><span class="qa-status s-open">Open</span></div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-type">Action Item · A1</div>
+        <div class="qa-q">Confirm project team leads</div>
+        <div class="qa-ctx">Identify CORE and PROJ. owners per workstream</div>
+        <div><span class="qa-status s-tbc">TBC</span></div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-type">Action Item · A2</div>
+        <div class="qa-q">Align on timeline comms</div>
+        <div class="qa-ctx">Sign-off needed on 2027/2030 dates before publishing</div>
+        <div><span class="qa-status s-tbc">TBC</span></div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-type">Action Item · A3</div>
+        <div class="qa-q">Procurement impact workshop</div>
+        <div class="qa-ctx">Schedule deep-dive on system / process / policy / data changes</div>
+        <div><span class="qa-status s-tbc">TBC</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="footer">
+  S/4 HANA Update · Topic 2 · Procurement Internal · June 2026
+</div>
+
+
+<script>
+// Toggle collapse/expand for deployment waves
+function toggleDep(header, id) {
+  var body    = document.getElementById('body-' + id);
+  var chevron = document.getElementById('chv-'  + id);
+  var isOpen  = body.classList.contains('visible');
+
+  if (isOpen) {
+    body.classList.remove('visible');
+    body.classList.add('hidden');
+    chevron.classList.remove('flipped');
+    header.classList.remove('open');
+  } else {
+    body.classList.remove('hidden');
+    body.classList.add('visible');
+    chevron.classList.add('flipped');
+    header.classList.add('open');
+  }
+}
+</script>
+
+</body>
+</html>
